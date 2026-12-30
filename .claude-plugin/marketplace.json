@@ -1,0 +1,7 @@
+{
+  "name": "nexora",
+  "owner": { "name": "Nexora Hub", "url": "https://nexorahub.shop" },
+  "plugins": [
+    { "name": "nexora-motion", "source": "./", "description": "Arabic-first motion graphics made in code: ads, offers and cartoon dialogues, with sound." }
+  ]
+}

@@ -1,0 +1,58 @@
+# Nexora Motion
+
+**فيديوهات موشن جرافيك بالعربي، مكتوبة كلها بالكود.** قول لـ Claude Code عايز إيه، وهو يكتب الفيلم ويطلّع MP4 طولي جاهز للنشر، بالكلام والشخصيات والمؤثرات والمزيكا.
+
+Arabic-first motion graphics made entirely in code. Tell Claude Code what you want and get a finished vertical MP4 with text, characters, sound effects and music. [English below](#english).
+
+<p align="center"><img src="docs/intro.gif" width="300" alt="فيلم تعريفي معمول بالأداة"></p>
+<p align="center"><a href="docs/intro.mp4">شوفه بالصوت</a> · <a href="examples/intro/film.js">الكود بتاعه</a></p>
+
+## التركيب
+
+محتاج [Node.js 20+](https://nodejs.org) و[ffmpeg](https://ffmpeg.org/download.html) ومتصفح Chrome أو Edge. بعدها جوه Claude Code:
+
+```
+/plugin marketplace add mezobnsalama2006-spec/nexora-motion
+/plugin install nexora-motion@nexora
+```
+
+واطلب الفيديو بكلامك:
+
+> اعمل فيديو موشن 15 ثانية لعرض على القهوة عندي، السعر 60 جنيه بدل 90، والناس تبعت كلمة «قهوة»
+
+كلود بيسألك عن اللي ناقص، يكتب السكريبت، يراجع الصور بنفسه، ويطلّع الفيديو. النتيجة بتختلف حسب طلبك، والأسلوب واحد.
+
+## فيه إيه
+
+![لقطات من القوالب](docs/frames.jpg)
+
+- **قالبين جاهزين:** إعلان عرض وسعر، وحوار كرتون بين زبون ومحل.
+- **شخصيات** بتتكلم وترمش وتشاور، وشفايفها بتمشي مع ملف الصوت لو حطيت واحد.
+- **مزيكا و9 مؤثرات** متولدة بالكود، من غير عينات صوت من حد.
+- **فحص تلقائي** لأي كلمة ممكن أزرار الموبايل تغطيها.
+- **عربي من غير تكسير**، بخط Cairo.
+
+التعليق الصوتي مش جزء من الأداة: بتحط ملف الصوت بتاعك، وهي بتظبط الحركة عليه.
+
+## من غير Claude
+
+```bash
+git clone https://github.com/mezobnsalama2006-spec/nexora-motion
+cd nexora-motion/skills/nexora-motion
+npm install
+node engine/cli.mjs new offer my-ad      # أو dialogue
+node engine/cli.mjs sheet my-ad          # 12 لقطة في صورة واحدة
+node engine/cli.mjs render my-ad         # my-ad/out/my-ad.mp4
+```
+
+عدّل `my-ad/film.js`. كل الأوامر والدوال مشروحة في [SKILL.md](skills/nexora-motion/SKILL.md).
+
+## English
+
+Needs Node.js 20+, ffmpeg, and Chrome or Edge. Install in Claude Code with the two `/plugin` commands above, then ask for a motion graphics video in your own words. Each film is one `film.js`: scenes are functions of time drawn on a canvas, so every frame is reproducible. The engine renders 30 fps H.264, synthesizes the music and effects, lowers them under your voice file, moves mouths with it, and warns when text leaves the phone safe area. Voiceover is not included; bring your own file. It also runs without Claude, as shown above.
+
+## License
+
+Code: [MIT](LICENSE). Films you make are yours, with no credit needed. Font: Cairo, [SIL OFL 1.1](skills/nexora-motion/fonts/OFL.txt).
+
+Made by [Nexora Hub](https://nexorahub.shop).
