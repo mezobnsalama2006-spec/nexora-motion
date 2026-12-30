@@ -53,6 +53,8 @@ export class Kit {
     if (check && c.globalAlpha > .5) { const m = c.getTransform(), l = align === 'center' ? -w / 2 : align === 'right' ? -w : 0, P = [[l, -size * .45], [l + w, -size * .45], [l, size * .45], [l + w, size * .45]].map(([a, b]) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f]); this.boxes.push([s, Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))]); }
     c.restore();
   }
+  /** paint a 3D stage (see engine/3d/studio.js) over the frame */
+  stage(S, alpha = 1) { S.render(); this.x.save(); this.x.globalAlpha *= alpha; this.x.drawImage(S.canvas, 0, 0, this.W, this.H); this.x.restore(); }
   pill(s, X, Y, size, { fill = '#fff', color = '#111', stroke, scale = 1, pad = .75, shadow, rot = 0 } = {}) {
     if (scale <= 0) return; this.x.font = `900 ${size}px Film`; const w = this.x.measureText(s).width + size * pad * 2;
     this.at(X, Y, () => { this.box(0, 0, w, size * 1.75, { r: size, fill, stroke, shadow }); this.text(s, 0, size * .04, size, { color, max: w }); }, scale, rot);

@@ -26,9 +26,13 @@ Arabic-first motion graphics made entirely in code. Tell Claude Code what you wa
 
 ![لقطات من القوالب](docs/frames.jpg)
 
-- **قالبين جاهزين:** إعلان عرض وسعر، وحوار كرتون بين زبون ومحل.
+- **3 قوالب جاهزة:** إعلان عرض وسعر، وحوار كرتون بين زبون ومحل، وشخصية 3D.
+- **شخصية 3D كاملة** بتمشي وتجري وتطير وتتكلم، وتختار شعرها ولبسها، في الأهرامات أو باريس أو اليابان أو فوق السحاب.
+
+  ![الشخصية الـ 3D](docs/person3d.jpg)
+
 - **شخصيات** بتتكلم وترمش وتشاور، وشفايفها بتمشي مع ملف الصوت لو حطيت واحد.
-- **مزيكا و9 مؤثرات** متولدة بالكود، من غير عينات صوت من حد.
+- **مزيكا و12 مؤثر** متولدة بالكود، من غير عينات صوت من حد.
 - **فحص تلقائي** لأي كلمة ممكن أزرار الموبايل تغطيها.
 - **عربي من غير تكسير**، بخط Cairo.
 
@@ -40,7 +44,7 @@ Arabic-first motion graphics made entirely in code. Tell Claude Code what you wa
 git clone https://github.com/mezobnsalama2006-spec/nexora-motion
 cd nexora-motion/skills/nexora-motion
 npm install
-node engine/cli.mjs new offer my-ad      # أو dialogue
+node engine/cli.mjs new offer my-ad      # أو dialogue أو person3d
 node engine/cli.mjs sheet my-ad          # 12 لقطة في صورة واحدة
 node engine/cli.mjs render my-ad         # my-ad/out/my-ad.mp4
 ```
@@ -49,10 +53,10 @@ node engine/cli.mjs render my-ad         # my-ad/out/my-ad.mp4
 
 ## English
 
-Needs Node.js 20+, ffmpeg, and Chrome or Edge. Install in Claude Code with the two `/plugin` commands above, then ask for a motion graphics video in your own words. Each film is one `film.js`: scenes are functions of time drawn on a canvas, so every frame is reproducible. The engine renders 30 fps H.264, synthesizes the music and effects, lowers them under your voice file, moves mouths with it, and warns when text leaves the phone safe area. Voiceover is not included; bring your own file. It also runs without Claude, as shown above.
+Needs Node.js 20+, ffmpeg, and Chrome or Edge. Install in Claude Code with the two `/plugin` commands above, then ask for a motion graphics video in your own words. Each film is one `film.js`: scenes are functions of time drawn on a canvas, so every frame is reproducible. The engine renders 30 fps H.264, synthesizes the music and effects, lowers them under your voice file, moves mouths with it, and warns when text leaves the phone safe area. Voiceover is not included; bring your own file. The `person3d` template adds a posable 3D cartoon person and ready places, built with three.js. It also runs without Claude, as shown above.
 
 ## License
 
-Code: [MIT](LICENSE). Films you make are yours, with no credit needed. Font: Cairo, [SIL OFL 1.1](skills/nexora-motion/fonts/OFL.txt).
+Code: [MIT](LICENSE). Films you make are yours, with no credit needed. 3D uses [three.js](https://threejs.org) (MIT). Font: Cairo, [SIL OFL 1.1](skills/nexora-motion/fonts/OFL.txt).
 
 Made by [Nexora Hub](https://nexorahub.shop).

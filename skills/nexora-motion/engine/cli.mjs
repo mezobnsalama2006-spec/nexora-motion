@@ -30,23 +30,25 @@ const voice = film.voice && path.join(DIR, film.voice); if (voice && !existsSync
 const LV = voice ? levels(voice, film.voiceAt ?? 0, film.duration) : null, OUT = path.join(DIR, 'out'); mkdirSync(OUT, { recursive: true });
 let pw; try { pw = await import('playwright-core'); } catch { die(`Run once: npm install --prefix "${ROOT}"`); }
 
-const HTML = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><style>@font-face{font-family:Film;src:url(/@font);font-weight:200 1000}body{margin:0}</style><canvas id="c" width="${W}" height="${H}"></canvas><script type="module">
+const HTML = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><style>@font-face{font-family:Film;src:url(/@font);font-weight:200 1000}body{margin:0}</style><canvas id="c" width="${W}" height="${H}"></canvas><script type="importmap">{"imports":{"three":"/@three/build/three.module.js","three/addons/":"/@three/examples/jsm/","nexora-3d":"/@engine/3d/studio.js"}}</script><script type="module">
 import {Kit,draw,unsafe} from '/@kit';import film from '/film.js';film.size??=[1080,1920];
 const im={};for(const [n,f] of Object.entries(film.images??{})){const i=new Image();i.src='/'+f;await i.decode();im[n]=i}
+if(film.load)await film.load(im);
 for(const w of [400,700,800,900])await document.fonts.load(w+' 40px Film','نص A');
 const k=new Kit(document.getElementById('c').getContext('2d'),film,${JSON.stringify(LV)},im);
 window.frame=(t,q)=>{draw(k,t);return[k.x.canvas.toDataURL('image/jpeg',q),k.moving?[]:unsafe(k)]};window.READY=1</script>`;
+const THREE = path.join(ROOT, 'node_modules/three');
 const TYPES = { '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ttf': 'font/ttf' };
 const server = createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(HTML);
-  const f = u === '/@kit' ? path.join(ROOT, 'engine/kit.js') : u === '/@font' ? (film.font ? path.join(DIR, film.font) : path.join(ROOT, 'fonts/Cairo.ttf')) : path.join(DIR, u);
-  if ((!f.startsWith(DIR + path.sep) && !f.startsWith(ROOT + path.sep)) || !existsSync(f)) return r.statusCode = 404, r.end();
+  const f = u.startsWith('/@three/') ? path.join(THREE, u.slice(8)) : u.startsWith('/@engine/') ? path.join(ROOT, 'engine', u.slice(9)) : u === '/@kit' ? path.join(ROOT, 'engine/kit.js') : u === '/@font' ? (film.font ? path.join(DIR, film.font) : path.join(ROOT, 'fonts/Cairo.ttf')) : path.join(DIR, u);
+  if ((!f.startsWith(THREE + path.sep) && !f.startsWith(DIR + path.sep) && !f.startsWith(ROOT + path.sep)) || !existsSync(f)) return r.statusCode = 404, r.end();
   r.setHeader('content-type', TYPES[path.extname(f).toLowerCase()] ?? 'application/octet-stream'); r.end(readFileSync(f));
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-let browser; for (const channel of ['chrome', 'msedge', undefined]) try { browser = await pw.chromium.launch({ channel }); break; } catch { }
+let browser; for (const channel of ['chrome', 'msedge', undefined]) try { browser = await pw.chromium.launch({ channel, args: film.load ? ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] : [] }); break; } catch { }
 if (!browser) die('No browser found. Install Chrome or Edge, or run: npx playwright-core install chromium');
-const open = async () => { const p = await browser.newPage(); p.on('pageerror', e => die('Error in film.js: ' + e.message)); p.on('console', m => m.type() === 'error' && console.error(m.text())); await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.READY, null, { timeout: 20000 }); return p; };
+const open = async () => { const p = await browser.newPage(); p.on('pageerror', e => die('Error in film.js: ' + e.message)); p.on('console', m => m.type() === 'error' && console.error(m.text())); await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction(() => window.READY, null, { timeout: 120000 }); return p; };
 const shot = async (p, t, q = .95) => { const [d, bad] = await p.evaluate(([t, q]) => window.frame(t, q), [t, q]); return [Buffer.from(d.slice(23), 'base64'), bad]; };
 const warn = new Map(), note = (t, bad) => bad.forEach(b => { const k = b.split('" ')[0]; if (!warn.has(k)) warn.set(k, `${t.toFixed(2)}s ${b}`); });
 
@@ -59,8 +61,8 @@ if (cmd !== 'render') {
   const n = Math.round(film.duration * FPS), wav = path.join(OUT, 'mix.wav'), mp4 = path.join(OUT, path.basename(DIR) + '.mp4'); mix(film, voice, wav);
   const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-i', wav, '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '192k', '-t', String(film.duration), '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
   enc.on('error', () => die('ffmpeg is not installed or not on PATH.')); const done = new Promise(r => enc.on('close', r));
-  const pages = await Promise.all(Array.from({ length: 4 }, open)), start = Date.now();
-  for (let i = 0; i < n; i += 4) { const got = await Promise.all(pages.map((p, j) => i + j < n ? shot(p, (i + j) / FPS) : null)); for (const [j, g] of got.entries()) if (g) { note((i + j) / FPS, g[1]); if (!enc.stdin.write(g[0])) await new Promise(r => enc.stdin.once('drain', r)); } if (i % 120 === 0) console.log(`${i}/${n} frames`); }
+  const PAGES = +process.env.PAGES || (film.load ? 3 : 4), pages = await Promise.all(Array.from({ length: PAGES }, open)), start = Date.now();
+  for (let i = 0; i < n; i += PAGES) { const got = await Promise.all(pages.map((p, j) => i + j < n ? shot(p, (i + j) / FPS) : null)); for (const [j, g] of got.entries()) if (g) { note((i + j) / FPS, g[1]); if (!enc.stdin.write(g[0])) await new Promise(r => enc.stdin.once('drain', r)); } if (i % 120 < PAGES) console.log(`${i}/${n} frames`); }
   enc.stdin.end(); if (await done) die('ffmpeg failed'); rmSync(wav); console.log(`${mp4}\n${film.duration} s, ${W}x${H}, made in ${Math.round((Date.now() - start) / 1000)} s`);
 }
 console.log(warn.size ? 'OUTSIDE THE PHONE SAFE AREA:\n' + [...warn.values()].join('\n') : 'Safe area: all texts inside.');

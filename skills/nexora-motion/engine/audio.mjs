@@ -20,6 +20,9 @@ export const SFX = {
   sparkle: () => { const o = new Float32Array(SR); [2637, 3136, 3951, 5274].forEach((f, j) => bell(f, .6).forEach((v, i) => { const q = i + Math.round(j * .07 * SR); if (q < SR) o[q] += v * .3; })); return o; },
   riser: () => { let p = 0; return make(1, t => { p += TAU * (180 + 1500 * t * t) / SR; return (.4 * Math.sin(p) + .5 * noise()) * t ** 2.5; }); },
   buzz: () => low(make(.4, t => (Math.sin(TAU * 140 * t) > 0 ? .6 : -.6) * (Math.floor(t / .11) % 2 ? 0 : 1)), 1700),
+  step: () => { const n = low(make(.12, noise), 900); return shape(sweep(.12, 210, 70, .02), t => Math.exp(-t * 38)).map((v, i) => v * .8 + n[i] * Math.exp(-i / SR * 60) * 1.4); },
+  boom: () => { const n = low(make(1.3, noise), 260); return shape(sweep(1.3, 120, 34, .09), t => Math.exp(-t * 3.2)).map((v, i) => v + n[i] * Math.exp(-i / SR * 5) * 1.6); },
+  shutter: () => { const o = new Float32Array(Math.round(.2 * SR)); [0, .085].forEach(d => high(shape(make(.05, noise), t => Math.exp(-t * 90)), 900).forEach((v, i) => { o[Math.round(d * SR) + i] += v; })); return o; },
   type: () => { const o = new Float32Array(Math.round(.8 * SR)); for (let j = 0; j < 14; j++) { const s = Math.round((j * .055 + .01 * (noise() + 1)) * SR); SFX.click().forEach((v, i) => { if (s + i < o.length) o[s + i] += v * .7; }); } return o; },
 };
 const CHORDS = { bright: [[48, 60, 64, 67], [45, 60, 64, 69], [41, 57, 60, 65], [43, 59, 62, 67]], calm: [[41, 60, 64, 69], [48, 59, 64, 67], [45, 60, 64, 67], [43, 58, 62, 67]], tense: [[45, 57, 60, 64], [41, 57, 60, 65], [38, 57, 62, 65], [40, 56, 59, 64]] };
