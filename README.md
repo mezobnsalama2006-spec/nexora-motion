@@ -38,7 +38,9 @@ Arabic-first motion graphics made entirely in code. Tell Claude Code what you wa
 
 التعليق الصوتي مش جزء من الأداة: بتحط ملف الصوت بتاعك، وهي بتظبط الحركة عليه.
 
-## من غير Claude
+## بأداة تانية أو من غير أداة
+
+أي أداة ذكاء اصطناعي بتفتح فولدرات وتشغّل أوامر، زي Codex أو Cursor، تقدر تمشي على [AGENTS.md](AGENTS.md). الأفضل كلود مدفوع، ده اللي جربنا بيه. ولو عايز تكتب بإيدك:
 
 ```bash
 git clone https://github.com/mezobnsalama2006-spec/nexora-motion
